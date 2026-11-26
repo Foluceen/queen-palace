@@ -4,6 +4,7 @@
  * prices, stock, shipping and discounts are computed here, never in components, and
  * no order placed through mock checkout is ever marked as paid.
  */
+import { normalizeStoreClosed } from "@/lib/store-closed";
 import { DELIVERY_LABEL, DELIVERY_RATE_ID } from "@/lib/delivery";
 import { isNigerianPhone, PHONE_ERROR } from "@/lib/phone";
 import { decodeOptions, type Contract, type EndpointName, type RequestOf, type ResponseOf } from "@/lib/api/contract";
@@ -714,6 +715,7 @@ export const handlers: Handlers = {
       const o = db.orders.find((x) => x.id === prior)!;
       return { order: summary(o), payment: paymentSessionFor(db, o) };
     }
+    if (db.settings.storeClosed?.enabled) fail(409, "store_closed", "The store is closed right now, so new orders can't be placed. Please check back soon.");
     const mcart = getCartOr404(db, body.cartId);
     const fields: Record<string, string> = {};
     const a = body.shippingAddress;
@@ -1493,6 +1495,7 @@ export const handlers: Handlers = {
       openingHours: blank(rest.openingHours),
       logo: logoId ? db.media.find((m) => m.id === logoId) ?? null : null,
       logoDark: logoDarkId ? db.media.find((m) => m.id === logoDarkId) ?? null : null,
+      storeClosed: normalizeStoreClosed(rest.storeClosed),
     };
     return db.settings;
   },

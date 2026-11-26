@@ -7,6 +7,9 @@ import { CartProvider } from "@/components/store/cart/CartProvider";
 import { FloatingWhatsApp } from "@/components/store/FloatingWhatsApp";
 import { Footer } from "@/components/store/Footer";
 import { Header } from "@/components/store/Header";
+import { StoreClosedGate } from "@/components/store/closed/StoreClosedGate";
+import { StoreClosedPage } from "@/components/store/closed/StoreClosedPage";
+import { POLICY_ALIASES, POLICY_PAGES } from "@/lib/policies";
 import { WishlistProvider } from "@/components/store/WishlistProvider";
 import { unstable_rethrow } from "next/navigation";
 import { orderCollections } from "@/lib/collections";
@@ -25,6 +28,9 @@ async function navCollections(): Promise<Collection[]> {
   }
 }
 
+/** Policy pages stay reachable while the store is closed. */
+const POLICY_SLUGS = [...Object.keys(POLICY_PAGES), ...Object.keys(POLICY_ALIASES)];
+
 export const revalidate = 60;
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -34,17 +40,19 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     <CartProvider>
       <WishlistProvider>
         <BrandStyle settings={settings} />
-        <a href="#main" className="skip-link">
-          Skip to content
-        </a>
-        <ModeBanner />
-        <Header settings={settings} navigation={navigation} />
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
-        <Footer settings={settings} navigation={navigation} />
-        <FloatingWhatsApp settings={settings} />
-        <CartDrawer />
+        <StoreClosedGate closed={settings.storeClosed} policySlugs={POLICY_SLUGS} closedPage={<StoreClosedPage closed={settings.storeClosed} settings={settings} />}>
+          <a href="#main" className="skip-link">
+            Skip to content
+          </a>
+          <ModeBanner />
+          <Header settings={settings} navigation={navigation} />
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+          <Footer settings={settings} navigation={navigation} />
+          <FloatingWhatsApp settings={settings} />
+          <CartDrawer />
+        </StoreClosedGate>
       </WishlistProvider>
     </CartProvider>
   );

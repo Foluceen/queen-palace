@@ -754,6 +754,15 @@ export interface Announcement {
   href: string | null;
 }
 
+/** "Store closed" mode: shoppers see a full-page notice instead of the shop, and checkout is refused. */
+export interface StoreClosed {
+  enabled: boolean;
+  title: string;
+  message: string;
+  /** Optional reopening time (ISO 8601). Shown with a countdown; the store does not reopen by itself. */
+  reopensAt: string | null;
+}
+
 /* ---------------------------------------------------------------- settings */
 
 export interface BrandColors {
@@ -797,6 +806,7 @@ export interface StoreSettings {
   productPageNotes: { shipping: string; returns: string };
   social: { instagram: string | null; tiktok: string | null; facebook: string | null };
   announcement: Announcement;
+  storeClosed: StoreClosed;
   freeShippingThreshold: Kobo | null;
 }
 

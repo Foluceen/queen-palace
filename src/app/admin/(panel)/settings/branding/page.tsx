@@ -8,10 +8,16 @@ import { ImageField } from "@/components/admin/MediaPicker";
 import { useToast } from "@/components/admin/Toast";
 import { LoadError, LoadingRows, MoneyInput, PageHeader, Panel, Switch } from "@/components/admin/ui";
 import { Logo } from "@/components/brand/Logo";
+import { StoreClosedPage } from "@/components/store/closed/StoreClosedPage";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/Field";
 import { api } from "@/lib/api/browser";
 import { errorMessage } from "@/lib/api/client";
-import type { BrandColors, StoreSettings, ThemeMode } from "@/lib/types";
+import type { BrandColors, StoreClosed, StoreSettings, ThemeMode } from "@/lib/types";
+
+/** The reopening time is entered and shown in Nigerian time (UTC+1, no daylight saving). */
+const LAGOS_OFFSET_MS = 60 * 60 * 1000;
+const toLagosInput = (iso: string | null) => (iso && !Number.isNaN(Date.parse(iso)) ? new Date(Date.parse(iso) + LAGOS_OFFSET_MS).toISOString().slice(0, 16) : "");
+const fromLagosInput = (v: string) => (v ? new Date(`${v}:00+01:00`).toISOString() : null);
 
 const DEFAULT_COLORS: BrandColors = DEFAULT_BRAND_COLORS;
 
@@ -58,10 +64,17 @@ function BrandingPageInner() {
   const [s, setS] = useState<StoreSettings | null>(null);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  /** Whether the store is closed according to the server (not the unsaved form). */
+  const [closedOnServer, setClosedOnServer] = useState(false);
+  /** Only send the closed setting once it's been used, so saves stay unchanged on a backend without it. */
+  const [closedTouched, setClosedTouched] = useState(false);
   useUnsavedWarning(dirty);
 
   useEffect(() => {
-    if (data) setS(data);
+    if (data) {
+      setS(data);
+      setClosedOnServer(data.storeClosed.enabled);
+    }
   }, [data]);
 
   if (error) return <LoadError message={error} onRetry={reload} />;
@@ -74,14 +87,28 @@ function BrandingPageInner() {
   const setColor = (k: keyof BrandColors, v: string) => set({ branding: { ...s.branding, colors: { ...s.branding.colors, [k]: v.toUpperCase() } } });
   const c = s.branding.colors;
 
+  const setClosed = (patch: Partial<StoreClosed>) => {
+    setClosedTouched(true);
+    set({ storeClosed: { ...s.storeClosed, ...patch } });
+  };
+
   const save = async () => {
     setSaving(true);
     try {
-      const { logo, logoDark, ...rest } = s;
-      const saved = await api().call("adminUpdateStoreSettings", { body: { ...rest, logoId: logo?.id ?? null, logoDarkId: logoDark?.id ?? null } });
+      const { logo, logoDark, storeClosed, ...rest } = s;
+      const wantClosed = storeClosed.enabled;
+      const sendClosed = closedTouched || closedOnServer || wantClosed;
+      const body = { ...rest, ...(sendClosed ? { storeClosed } : {}), logoId: logo?.id ?? null, logoDarkId: logoDark?.id ?? null };
+      const saved = await api().call("adminUpdateStoreSettings", { body: body as typeof body & { storeClosed: StoreClosed } });
       setS(saved);
       setDirty(false);
-      toast("Store settings saved. The storefront updates within a minute.");
+      setClosedOnServer(saved.storeClosed.enabled);
+      if (saved.storeClosed.enabled !== wantClosed) {
+        // Never claim the store is closed (or open) when the server didn't keep the switch.
+        toast(`Your other changes were saved, but the server didn't save the Store closed switch, so the store is still ${saved.storeClosed.enabled ? "closed" : "open"}. Ask your developer to switch it on in the backend.`, "danger");
+        return;
+      }
+      toast(wantClosed ? "Saved. The store closes to customers within a minute." : "Store settings saved. The storefront updates within a minute.");
     } catch (err) {
       toast(errorMessage(err), "danger");
     } finally {
@@ -140,6 +167,38 @@ function BrandingPageInner() {
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => set({ branding: { ...s.branding, colors: DEFAULT_COLORS, radius: 999 } })}>
               Restore Queen Luxury Hair colours
             </button>
+          </Panel>
+
+          <Panel title="Close the store">
+            <div className="astack">
+              <p className="small muted">
+                While the store is closed, customers see only this message instead of your shop, and new orders can't be placed. Order tracking, order pages and your policies stay
+                open. You can keep editing products and prices here in the admin.
+              </p>
+              <Switch checked={s.storeClosed.enabled} onChange={(v) => setClosed({ enabled: v })} label={s.storeClosed.enabled ? "Store closed to customers" : "Close the store"} />
+              {s.storeClosed.enabled !== closedOnServer ? (
+                <p className="notice notice--warning small" role="status">
+                  {s.storeClosed.enabled ? "Press Save changes to close the store." : "Press Save changes to open the store again."}
+                </p>
+              ) : s.storeClosed.enabled ? (
+                <p className="notice notice--warning small" role="status">
+                  Your store is closed. Customers can't shop or place orders until you switch this off and save.
+                </p>
+              ) : null}
+              <TextField label="Heading" maxLength={80} value={s.storeClosed.title} onChange={(e) => setClosed({ title: e.target.value })} />
+              <TextAreaField label="Message" rows={3} maxLength={400} value={s.storeClosed.message} onChange={(e) => setClosed({ message: e.target.value })} hint="For example: we're working on our sale prices, the website will be open soon." />
+              <TextField
+                label="Reopening date and time (optional)"
+                type="datetime-local"
+                value={toLagosInput(s.storeClosed.reopensAt)}
+                onChange={(e) => setClosed({ reopensAt: fromLagosInput(e.target.value) })}
+                hint="Nigerian time. Shows a countdown on the closed page. The store won't reopen by itself; switch it off when you're ready."
+              />
+              <div>
+                <p className="field__label">Preview</p>
+                <StoreClosedPage closed={s.storeClosed} settings={s} preview />
+              </div>
+            </div>
           </Panel>
 
           <Panel title="Announcement bar">

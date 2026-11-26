@@ -5,6 +5,7 @@
  * are applied. Business facts (name, address, contact details, hours) are copied as given
  * and never invented: a missing contact detail stays null and is hidden.
  */
+import { normalizeStoreClosed } from "@/lib/store-closed";
 import { DEFAULT_BRAND_COLORS, DEFAULT_CONTACT, DEFAULT_SOCIAL, DEFAULT_TAGLINE } from "@/lib/brand";
 import { PERMISSIONS, type AdminSession, type Permission, type StoreSettings } from "@/lib/types";
 import type { EndpointName } from "./contract";
@@ -64,6 +65,7 @@ export function normalizeSettings(raw: unknown): unknown {
     announcement: announcement
       ? { enabled: announcement.enabled === true, message: str(announcement.message) ?? "", href: (safeHref(str(announcement.href)) as string | null) ?? null }
       : { enabled: false, message: "", href: null },
+    storeClosed: normalizeStoreClosed(raw.storeClosed),
     freeShippingThreshold: typeof raw.freeShippingThreshold === "number" ? raw.freeShippingThreshold : null,
   };
   return settings;

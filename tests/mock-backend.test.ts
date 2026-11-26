@@ -334,6 +334,28 @@ describe("admin authorisation sweep (reference behaviour for the real backend)",
     assert.ok(!callMock("listCollections", {}).some((c) => c.id === "col_braids"), "a hidden collection disappears from the storefront");
   });
 
+  it("closing the store refuses new orders until it is opened again", () => {
+    const ctx = signInOwner();
+    const s = callMock("adminGetStoreSettings", {}, ctx);
+    const { logo, logoDark, ...rest } = s;
+    const ids = { logoId: logo?.id ?? null, logoDarkId: logoDark?.id ?? null };
+    callMock("adminUpdateStoreSettings", { body: { ...rest, ...ids, storeClosed: { ...rest.storeClosed, enabled: true, message: "Updating prices" } } }, ctx);
+    assert.equal(callMock("getStoreSettings", {}).storeClosed.enabled, true);
+    const v = firstInStock("care-silk-bonnet");
+    const cart = callMock("createCart", { body: { lines: [{ variantId: v.id, quantity: 1 }] } });
+    const body = {
+      cartId: cart.id,
+      contact: { email: "closed@example.com", phone: "08030000000", marketingOptIn: false },
+      shippingAddress: { firstName: "Ada", lastName: "Test", phone: "08030000000", line1: "1 Test Street", city: "Ilesha", state: "Osun", country: "NG" as const },
+      shippingRateId: "park_driver",
+      paymentMethod: "pay_on_delivery" as const,
+      idempotencyKey: "closed-key-1",
+    };
+    expectError(() => callMock("placeOrder", { body }), 409);
+    callMock("adminUpdateStoreSettings", { body: { ...rest, ...ids, storeClosed: { ...rest.storeClosed, enabled: false } } }, ctx);
+    assert.equal(callMock("getStoreSettings", {}).storeClosed.enabled, false);
+  });
+
   it("an expired admin session is rejected", () => {
     const ctx = signInOwner();
     callMock("adminLogout", {}, ctx);
