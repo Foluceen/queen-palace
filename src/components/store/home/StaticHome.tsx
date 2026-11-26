@@ -39,13 +39,13 @@ const VISIT_LOOKS = [
  * back to the arched lookbook stage.
  */
 export const HERO_PHOTO: { src: string; width: number; height: number; alt: string; faceX: number; portrait?: boolean } | null = {
-  src: "/media/hero/owner.webp",
-  // 2x super-resolution of the original shoot photo, background removed.
-  width: 1112,
-  height: 2488,
-  alt: "The owner of Queen Luxury Hair in a yellow two-piece, wearing a long black body wave wig",
+  src: "/media/hero/owner-white-blazer.webp",
+  // 2x upscale of the studio shoot photo, background removed.
+  width: 1239,
+  height: 2341,
+  alt: "The owner of Queen Luxury Hair in a white tailored blazer, wearing a long, sleek straight black wig",
   /** Where her face sits across the photo (0 = left edge, 1 = right edge); phones centre on it. */
-  faceX: 0.44,
+  faceX: 0.52,
   /** Standing portrait (taller than wide): shown large and cropped at the hips, no hair fade. */
   portrait: true,
 };
