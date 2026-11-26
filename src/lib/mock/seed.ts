@@ -805,7 +805,7 @@ export const seedSettings: StoreSettings = {
   },
   social: { instagram: null, tiktok: null, facebook: null },
   announcement: { enabled: true, message: "Visit us in Ijoka, beside Ibiyemi Building Material.", href: "/contact" },
-  storeClosed: { enabled: false, title: "We'll be back soon", message: "We're updating our prices and collections. The website will be open again soon. Chat with us on WhatsApp in the meantime.", reopensAt: null },
+  storeClosed: { enabled: false, title: "We'll be back soon", message: "We're updating our prices and collections. The website will be open again soon. Chat with us on WhatsApp in the meantime." },
   freeShippingThreshold: null,
 };
 

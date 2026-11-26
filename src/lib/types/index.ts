@@ -759,8 +759,6 @@ export interface StoreClosed {
   enabled: boolean;
   title: string;
   message: string;
-  /** Optional reopening time (ISO 8601). Shown with a countdown; the store does not reopen by itself. */
-  reopensAt: string | null;
 }
 
 /* ---------------------------------------------------------------- settings */

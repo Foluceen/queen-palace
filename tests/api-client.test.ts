@@ -652,11 +652,10 @@ describe("store closed mode", () => {
     const { normalizeStoreClosed } = await load();
     assert.equal(normalizeStoreClosed(undefined).enabled, false);
     assert.equal(normalizeStoreClosed({ enabled: "yes" }).enabled, false, "only a real true closes the store");
-    const s = normalizeStoreClosed({ enabled: true, title: "  ", message: "Back soon", reopensAt: "not a date" });
+    const s = normalizeStoreClosed({ enabled: true, title: "  ", message: "Back soon" });
     assert.equal(s.enabled, true);
     assert.equal(s.title, "We'll be back soon");
     assert.equal(s.message, "Back soon");
-    assert.equal(s.reopensAt, null);
   });
 
   it("keeps order, tracking and policy pages open while closed", async () => {
@@ -664,15 +663,5 @@ describe("store closed mode", () => {
     const slugs = ["terms", "privacy", "refund-policy"];
     for (const p of ["/order/QLH-1001", "/track", "/track/", "/terms", "/privacy/"]) assert.equal(openWhileClosed(p, slugs), true, p);
     for (const p of ["/", "/products/futura-wig", "/collections", "/cart", "/checkout", "/contact", "/terms/x", "/orders"]) assert.equal(openWhileClosed(p, slugs), false, p);
-  });
-
-  it("counts down to the reopening time", async () => {
-    const { timeUntil } = await load();
-    const now = Date.parse("2026-12-01T08:00:00Z");
-    assert.equal(timeUntil("2026-12-03T10:30:00Z", now), "2 days 2 hours");
-    assert.equal(timeUntil("2026-12-01T09:05:00Z", now), "1 hour 5 minutes");
-    assert.equal(timeUntil("2026-12-01T08:12:00Z", now), "12 minutes");
-    assert.equal(timeUntil("2026-12-01T07:00:00Z", now), null);
-    assert.equal(timeUntil(null, now), null);
   });
 });

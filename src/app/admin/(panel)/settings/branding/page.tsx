@@ -14,10 +14,6 @@ import { api } from "@/lib/api/browser";
 import { errorMessage } from "@/lib/api/client";
 import type { BrandColors, StoreClosed, StoreSettings, ThemeMode } from "@/lib/types";
 
-/** The reopening time is entered and shown in Nigerian time (UTC+1, no daylight saving). */
-const LAGOS_OFFSET_MS = 60 * 60 * 1000;
-const toLagosInput = (iso: string | null) => (iso && !Number.isNaN(Date.parse(iso)) ? new Date(Date.parse(iso) + LAGOS_OFFSET_MS).toISOString().slice(0, 16) : "");
-const fromLagosInput = (v: string) => (v ? new Date(`${v}:00+01:00`).toISOString() : null);
 
 const DEFAULT_COLORS: BrandColors = DEFAULT_BRAND_COLORS;
 
@@ -187,13 +183,6 @@ function BrandingPageInner() {
               ) : null}
               <TextField label="Heading" maxLength={80} value={s.storeClosed.title} onChange={(e) => setClosed({ title: e.target.value })} />
               <TextAreaField label="Message" rows={3} maxLength={400} value={s.storeClosed.message} onChange={(e) => setClosed({ message: e.target.value })} hint="For example: we're working on our sale prices, the website will be open soon." />
-              <TextField
-                label="Reopening date and time (optional)"
-                type="datetime-local"
-                value={toLagosInput(s.storeClosed.reopensAt)}
-                onChange={(e) => setClosed({ reopensAt: fromLagosInput(e.target.value) })}
-                hint="Nigerian time. Shows a countdown on the closed page. The store won't reopen by itself; switch it off when you're ready."
-              />
               <div>
                 <p className="field__label">Preview</p>
                 <StoreClosedPage closed={s.storeClosed} settings={s} preview />
