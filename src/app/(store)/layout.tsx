@@ -40,7 +40,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     <CartProvider>
       <WishlistProvider>
         <BrandStyle settings={settings} />
-        <StoreClosedGate closed={settings.storeClosed} policySlugs={POLICY_SLUGS} closedPage={<StoreClosedPage closed={settings.storeClosed} settings={settings} />}>
+        <StoreClosedGate closed={settings.storeClosed} policySlugs={POLICY_SLUGS} closedPage={settings.storeClosed.enabled ? <StoreClosedPage closed={settings.storeClosed} settings={settings} /> : null}>
           <a href="#main" className="skip-link">
             Skip to content
           </a>
