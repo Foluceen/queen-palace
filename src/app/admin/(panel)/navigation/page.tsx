@@ -83,7 +83,7 @@ function NavigationPageInner() {
     try {
       setDraft(await api().call("adminUpdateNavigation", { body: draft }));
       setDirty(false);
-      toast("Navigation saved. The store updates within 10 minutes.");
+      toast("Navigation saved. The store updates within a few seconds.");
     } catch (err) {
       toast(errorMessage(err), "danger");
     } finally {

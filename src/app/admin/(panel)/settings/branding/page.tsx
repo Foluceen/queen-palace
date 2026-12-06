@@ -104,7 +104,7 @@ function BrandingPageInner() {
         toast(`Your other changes were saved, but the server didn't save the Store closed switch, so the store is still ${saved.storeClosed.enabled ? "closed" : "open"}. Ask your developer to switch it on in the backend.`, "danger");
         return;
       }
-      toast(wantClosed ? "Saved. The store closes to customers within 10 minutes." : "Store settings saved. The storefront updates within 10 minutes.");
+      toast(wantClosed ? "Saved. The store closes to customers within a few seconds." : "Store settings saved. The storefront updates within a few seconds.");
     } catch (err) {
       toast(errorMessage(err), "danger");
     } finally {

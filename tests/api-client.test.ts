@@ -695,9 +695,9 @@ describe("storefront refresh route auth", () => {
 });
 
 describe("VPS image loader", () => {
-  it("builds same-domain imgproxy URLs for local and remote images", async () => {
+  it("sends product photos through the VPS and serves site images as they are", async () => {
     const { default: loader } = await import("../src/lib/image-loader");
-    assert.equal(loader({ src: "/media/hero/a.webp", width: 640, quality: 75 }), `/img/insecure/rs:fit:640:0:0/q:75/plain/${encodeURIComponent("https://www.queenluxuryhair.store/media/hero/a.webp")}@webp`);
+    assert.equal(loader({ src: "/media/hero/a.webp", width: 640, quality: 75 }), "/media/hero/a.webp?w=640", "site images are served as they are");
     const remote = loader({ src: "https://api.queenluxuryhair.store/media/p.jpg?v=2", width: 1024 });
     assert.ok(remote.startsWith("/img/insecure/rs:fit:1024:0:0/q:75/plain/"));
     assert.ok(remote.includes(encodeURIComponent("?v=2")), "query string is escaped, not passed to imgproxy");

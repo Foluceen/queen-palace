@@ -4,7 +4,7 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build",
   "rewrites": [
-    { "source": "/img/:path*", "destination": "https://api.queenluxuryhair.store/img/:path*" }
+    { "source": "/img/:path*", "destination": "https://qlh-img.brainboxecomlab.com/:path*" }
   ],
   "headers": [
     {

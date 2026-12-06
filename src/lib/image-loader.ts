@@ -1,7 +1,5 @@
 import type { ImageLoaderProps } from "next/image";
 
-const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.queenluxuryhair.store").replace(/\/+$/, "");
-
 /**
  * next/image loader that resizes on the VPS (imgproxy) instead of Vercel's image optimizer.
  * URLs stay on the shop's own domain (/img/...): vercel.json rewrites them to the VPS and lets
@@ -9,6 +7,8 @@ const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.queenluxuryhair.s
  * Only used when NEXT_PUBLIC_IMAGE_PROXY=1 (see next.config.ts).
  */
 export default function vpsImageLoader({ src, width, quality }: ImageLoaderProps): string {
-  const source = src.startsWith("/") ? `${site}${src}` : src;
-  return `/img/insecure/rs:fit:${width}:0:0/q:${quality ?? 75}/plain/${encodeURIComponent(source)}@webp`;
+  // The site's own images (/media/...) are already sized WebP files, and Vercel's bot challenge
+  // blocks server-to-server fetches of them, so they're served as they are.
+  if (src.startsWith("/")) return `${src}${src.includes("?") ? "&" : "?"}w=${width}`;
+  return `/img/insecure/rs:fit:${width}:0:0/q:${quality ?? 75}/plain/${encodeURIComponent(src)}@webp`;
 }
