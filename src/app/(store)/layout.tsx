@@ -31,7 +31,9 @@ async function navCollections(): Promise<Collection[]> {
 /** Policy pages stay reachable while the store is closed. */
 const POLICY_SLUGS = [...Object.keys(POLICY_PAGES), ...Object.keys(POLICY_ALIASES)];
 
-export const revalidate = 60;
+// Every page refresh is an ISR write (Vercel bills these), so pages refresh every 10 minutes,
+// or straight away when the backend calls /api/revalidate after an admin change.
+export const revalidate = 600;
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const [settings, rawNavigation, collections] = await Promise.all([getSettings(), getNavigation(), navCollections()]);

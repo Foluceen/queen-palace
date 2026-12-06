@@ -80,7 +80,8 @@ If the version prefix should go away, that needs a coordinated change. The front
 | `NEXT_PUBLIC_DATA_MODE` | `live` | Already in `.env.production`. A dashboard value overrides the file, so delete or update any `mock` value set there. |
 | `NEXT_PUBLIC_API_BASE_URL` | Today `https://api.queenpalacebeauty.store/v1`; after Hermes confirms, e.g. `https://api.queenluxuryhair.store/v1` | Must include `/v1`. Change it only after the backend confirms the host. |
 | `NEXT_PUBLIC_SITE_URL` | `https://queenluxuryhair.store` | Canonical URL, metadata, JSON-LD and robots. The dashboard still has the old value: update it. |
-| `CATALOG_REVALIDATE_SECONDS` | `60` | Optional. This is the default. |
+| `CATALOG_REVALIDATE_SECONDS` | `600` | Optional. Each refresh is a billed ISR write. |
+| `REVALIDATE_SECRET` | random, 32+ chars | Server-only. Shared with the backend, which calls `POST /api/revalidate` after admin changes. Without it the route is off and changes appear within 10 minutes. |
 | `NEXT_PUBLIC_MEDIA_HOSTS` | Your image CDN host(s), comma separated | Optional. The API host is allowed automatically in live mode. |
 | `API_BASE_URL` | Not needed | Server code falls back to `NEXT_PUBLIC_API_BASE_URL`. Only set it to route server-side calls through a private address. |
 
@@ -93,7 +94,7 @@ None of these are secrets. Never put Paystack/Flutterwave secret keys, database 
 - **Timeouts and retries.** Browser requests time out after 20 s, server renders after 8 s (under Vercel's limit), and checkout after 45 s. Safe GETs are retried once on network errors and 502/503/504. Mutations are never retried automatically.
 - **Response checks.** Key endpoints have their responses shape-checked (`src/lib/api/validate.ts`). A mismatch raises `contract_mismatch` and logs exactly which field was wrong, instead of rendering wrong data.
 - **No mock fallback.** The repository calls the real API or throws. `/api/mock` answers 404 in live mode. Demo logins, demo labels and sample-data notices only appear in mock mode.
-- **Rendering and caching.** In live mode, storefront pages render at request time, so builds never call the API or bake data into HTML. API responses are cached in Next's data cache for `CATALOG_REVALIDATE_SECONDS` (60 s, tag `catalog`), so catalog changes can take up to a minute to appear. Cart, checkout, account and admin data are never cached.
+- **Rendering and caching.** In live mode, storefront pages render at request time, so builds never call the API or bake data into HTML. API responses are cached in Next's data cache for `CATALOG_REVALIDATE_SECONDS` (600 s, tag `catalog`), so catalog changes appear within 10 minutes, or at once when the backend calls `/api/revalidate`. Search and sorted/filtered/paged listings are not stored in the data cache. Cart, checkout, account and admin data are never cached.
 - **Failures shown to users:**
   - If settings or navigation fail, shoppers see a branded "The store is temporarily unavailable" page with Try again (`src/app/error.tsx`).
   - If a page fails, they see "This page didn't load" with Try again.

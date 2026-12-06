@@ -84,7 +84,7 @@ async function mockCaller<K extends EndpointName>(name: K, req: RequestOf<K>): P
   }
 }
 
-const revalidate = Number(process.env.CATALOG_REVALIDATE_SECONDS ?? 60);
+const revalidate = Number(process.env.CATALOG_REVALIDATE_SECONDS ?? 600);
 
 /**
  * Live mode: pages are rendered from the real API and cached as static HTML (ISR) for
@@ -100,9 +100,22 @@ function liveCaller(): Caller {
   return (name, req) => client.call(name, req);
 }
 
+/**
+ * Reads whose URL changes with what the shopper types or picks (search terms, sort, filters, page
+ * numbers) skip the data cache: each new URL would otherwise be stored as its own ISR write, and
+ * bots crawling filter combinations can create thousands of them.
+ */
+function liveUncachedCaller(): Caller {
+  const client = createApiClient(serverApiBase(), { timeoutMs: 8000, init: { cache: "no-store" } });
+  return (name, req) => client.call(name, req);
+}
+
 const getRepository = cache((): StorefrontRepository => repositoryFrom(dataMode === "mock" ? mockCaller : liveCaller()));
+const getUncachedRepository = cache((): StorefrontRepository => repositoryFrom(dataMode === "mock" ? mockCaller : liveUncachedCaller()));
 
 export const storefront = (): StorefrontRepository => getRepository();
+/** For reads that depend on the shopper's query: never stored in the data cache. */
+export const storefrontUncached = (): StorefrontRepository => getUncachedRepository();
 
 /** Per-request memoised reads used by layouts and pages together. */
 export const getSettings = cache(() => storefront().settings());

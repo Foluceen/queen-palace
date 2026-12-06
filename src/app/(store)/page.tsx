@@ -8,7 +8,9 @@ import { getSettings, storefront } from "@/lib/data/storefront";
 import { unstable_rethrow } from "next/navigation";
 import type { Collection, CollectionWithProducts, Homepage } from "@/lib/types";
 
-export const revalidate = 60;
+// Every page refresh is an ISR write (Vercel bills these), so pages refresh every 10 minutes,
+// or straight away when the backend calls /api/revalidate after an admin change.
+export const revalidate = 600;
 
 // Canonical is the bare domain (NEXT_PUBLIC_SITE_URL), so www and legacy hosts consolidate here.
 export const metadata: Metadata = { alternates: { canonical: "/" } };

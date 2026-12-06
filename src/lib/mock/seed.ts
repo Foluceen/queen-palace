@@ -1250,8 +1250,9 @@ export const seedDiscounts: Discount[] = [
     value: 0,
     minSubtotal: n(100000),
     appliesTo: { type: "all" },
-    startsAt: iso(-36),
-    endsAt: iso(-66),
+    // Far enough ahead that this demo promo stays "scheduled" (seed dates are fixed, not relative to today).
+    startsAt: iso(-1500),
+    endsAt: iso(-1530),
     usageLimit: null,
     usageCount: 0,
     oncePerCustomer: false,

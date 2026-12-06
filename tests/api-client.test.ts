@@ -665,3 +665,16 @@ describe("store closed mode", () => {
     for (const p of ["/", "/products/futura-wig", "/collections", "/cart", "/checkout", "/contact", "/terms/x", "/orders"]) assert.equal(openWhileClosed(p, slugs), false, p);
   });
 });
+
+describe("storefront refresh route auth", () => {
+  it("accepts only the exact backend secret", async () => {
+    const { revalidateAuthorized } = await import("../src/lib/revalidate-auth");
+    const secret = "s3cret-value-that-is-long-enough-123";
+    assert.equal(revalidateAuthorized(`Bearer ${secret}`, secret), true);
+    assert.equal(revalidateAuthorized(`Bearer ${secret}x`, secret), false);
+    assert.equal(revalidateAuthorized(secret, secret), false, "needs the Bearer prefix");
+    assert.equal(revalidateAuthorized(null, secret), false);
+    assert.equal(revalidateAuthorized("Bearer short", "short"), false, "a weak secret disables the route");
+    assert.equal(revalidateAuthorized("Bearer anything", undefined), false, "no secret, no refresh");
+  });
+});

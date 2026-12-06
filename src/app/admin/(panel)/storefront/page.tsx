@@ -370,7 +370,7 @@ function StorefrontEditorPageInner() {
       const h = await api().call("adminUpdateHomepage", { body: { sections } });
       setSections(h.sections);
       setDirty(false);
-      toast("Homepage saved. The store updates within a minute.");
+      toast("Homepage saved. The store updates within 10 minutes.");
     } catch (err) {
       toast(errorMessage(err), "danger");
     } finally {

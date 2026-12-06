@@ -6,7 +6,9 @@ import { mailHref, telHref, whatsappHref } from "@/lib/contact";
 import { POLICY_PAGES } from "@/lib/policies";
 import Link from "next/link";
 
-export const revalidate = 300;
+export const revalidate = 3600;
+/** Only the known pages exist: any other one-segment URL (bots probing /wp-login.php etc.) is a plain 404, never rendered or cached. */
+export const dynamicParams = false;
 
 /**
  * Content pages (about, care guide, FAQ, policies). The backend's version is used when it has

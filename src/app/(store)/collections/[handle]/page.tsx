@@ -7,11 +7,13 @@ import { CollectionSearch } from "@/components/store/listing/CollectionSearch";
 import { ListingControls } from "@/components/store/listing/ListingControls";
 import { Pagination } from "@/components/store/listing/Pagination";
 import { ProductGrid } from "@/components/store/ProductCard";
-import { getCollectionHead, storefront } from "@/lib/data/storefront";
+import { getCollectionHead, storefront, storefrontUncached } from "@/lib/data/storefront";
 import { first, flatParams, listingQuery, type RawSearchParams } from "@/lib/search-params";
 import { displayName } from "@/lib/collections";
 
-export const revalidate = 60;
+// Every page refresh is an ISR write (Vercel bills these), so pages refresh every 10 minutes,
+// or straight away when the backend calls /api/revalidate after an admin change.
+export const revalidate = 600;
 
 type Props = { params: Promise<{ handle: string }>; searchParams: Promise<RawSearchParams> };
 
@@ -32,7 +34,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function CollectionPage({ params, searchParams }: Props) {
   const [{ handle }, sp] = await Promise.all([params, searchParams]);
-  const data = await storefront().collection(handle, listingQuery(sp));
+  // The plain collection page is cached; sorted, filtered or paged views are not stored.
+  const data = await (Object.keys(sp).length ? storefrontUncached() : storefront()).collection(handle, listingQuery(sp));
   if (!data) notFound();
   const { collection, listing } = data;
   const name = displayName(collection.title);

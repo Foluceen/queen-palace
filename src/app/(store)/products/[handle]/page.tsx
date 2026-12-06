@@ -9,7 +9,9 @@ import { RecentlyViewed } from "@/components/store/product/RecentlyViewed";
 import { whatsappNumber } from "@/lib/contact";
 import { getProduct, getSettings, storefront } from "@/lib/data/storefront";
 
-export const revalidate = 60;
+// Every page refresh is an ISR write (Vercel bills these), so pages refresh every 10 minutes,
+// or straight away when the backend calls /api/revalidate after an admin change.
+export const revalidate = 600;
 
 /**
  * No product pages are built ahead of time; each one is rendered on its first visit and then

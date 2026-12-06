@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ListingControls } from "@/components/store/listing/ListingControls";
 import { Pagination } from "@/components/store/listing/Pagination";
 import { ProductGrid } from "@/components/store/ProductCard";
-import { storefront } from "@/lib/data/storefront";
+import { storefront, storefrontUncached } from "@/lib/data/storefront";
 import { first, listingQuery, type RawSearchParams } from "@/lib/search-params";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<RawSearchParams> }): Promise<Metadata> {
@@ -20,8 +20,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const q = (first(sp.q) ?? "").trim();
   const query = listingQuery(sp);
   // With no term, show the full catalog so "Shop all" and sort links still work.
-  const result = q ? await storefront().search(q, query.page, query.sort) : null;
-  const listing = result ? result.products : await storefront().products(query);
+  const result = q ? await storefrontUncached().search(q, query.page, query.sort) : null;
+  const listing = result ? result.products : await (Object.keys(sp).length ? storefrontUncached() : storefront()).products(query);
   const newIn = !q && query.sort === "newest";
 
   return (
