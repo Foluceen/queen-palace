@@ -8,9 +8,10 @@ import { getSettings, storefront } from "@/lib/data/storefront";
 import { unstable_rethrow } from "next/navigation";
 import type { Collection, CollectionWithProducts, Homepage } from "@/lib/types";
 
-// Every page refresh is an ISR write (Vercel bills these), so pages refresh every 10 minutes,
-// or straight away when the backend calls /api/revalidate after an admin change.
-export const revalidate = 600;
+// Every page refresh is an ISR write (Vercel bills these). Pages refresh when the VPS backend
+// calls /api/revalidate after an admin change; the timed refresh is only a safety net, set by
+// CATALOG_REVALIDATE_SECONDS (the data cache lifetime, which caps this value).
+export const revalidate = 86400;
 
 // Canonical is the bare domain (NEXT_PUBLIC_SITE_URL), so www and legacy hosts consolidate here.
 export const metadata: Metadata = { alternates: { canonical: "/" } };

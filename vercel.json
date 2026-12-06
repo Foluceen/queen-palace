@@ -1,5 +1,18 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "npm install",
-  "buildCommand": "npm run build"
+  "buildCommand": "npm run build",
+  "rewrites": [
+    { "source": "/img/:path*", "destination": "https://api.queenluxuryhair.store/img/:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/img/:path*",
+      "headers": [
+        { "key": "x-vercel-enable-rewrite-caching", "value": "1" },
+        { "key": "CDN-Cache-Control", "value": "max-age=31536000, immutable" }
+      ]
+    }
+  ]
 }
