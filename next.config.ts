@@ -107,14 +107,13 @@ const nextConfig: NextConfig = {
   // order from request to request and intermittently tripped React hydration error #418 live.
   htmlLimitedBots: /.*/,
   images: {
-    // NEXT_PUBLIC_IMAGE_PROXY=1: resize on the VPS (imgproxy) instead of Vercel's optimizer.
-    ...(process.env.NEXT_PUBLIC_IMAGE_PROXY === "1" ? { loader: "custom" as const, loaderFile: "./src/lib/image-loader.ts" } : {}),
     // WebP only: AVIF at these settings smears fine hair texture (measured on live product photos).
     formats: ["image/webp"],
     deviceSizes: [360, 414, 640, 768, 1024, 1280, 1600, 1920],
     imageSizes: [64, 96, 128, 200, 320, 480],
     qualities: [62, 65, 75, 90, 95],
-    minimumCacheTTL: 60 * 60 * 24 * 7,
+    // Each resized size is kept for 31 days, so Vercel rarely resizes the same photo twice.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     remotePatterns: mediaHosts.map((hostname) => ({ protocol: "https", hostname })),
   },
   experimental: {

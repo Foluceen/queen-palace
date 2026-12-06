@@ -1,18 +1,5 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "npm install",
-  "buildCommand": "npm run build",
-  "rewrites": [
-    { "source": "/img/:path*", "destination": "https://qlh-img.brainboxecomlab.com/:path*" }
-  ],
-  "headers": [
-    {
-      "source": "/img/:path*",
-      "headers": [
-        { "key": "x-vercel-enable-rewrite-caching", "value": "1" },
-        { "key": "CDN-Cache-Control", "value": "max-age=31536000, immutable" }
-      ]
-    }
-  ]
+  "buildCommand": "npm run build"
 }
