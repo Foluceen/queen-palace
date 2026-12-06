@@ -677,6 +677,21 @@ describe("storefront refresh route auth", () => {
     assert.equal(revalidateAuthorized("Bearer short", "short"), false, "a weak secret disables the route");
     assert.equal(revalidateAuthorized("Bearer anything", undefined), false, "no secret, no refresh");
   });
+
+  it("refuses unsigned, badly signed, malformed and stale signature requests", async () => {
+    const { signatureAuthorized } = await import("../src/lib/revalidate-auth");
+    const { generateKeyPairSync, sign } = await import("node:crypto");
+    const now = Date.now();
+    const ts = String(now);
+    const other = generateKeyPairSync("ed25519").privateKey;
+    const forged = sign(null, Buffer.from(`revalidate:${ts}`), other).toString("base64");
+    assert.equal(signatureAuthorized(ts, forged, now), false, "a different key is refused");
+    assert.equal(signatureAuthorized(null, forged, now), false);
+    assert.equal(signatureAuthorized(ts, null, now), false);
+    assert.equal(signatureAuthorized("12345", forged, now), false, "timestamp must be ms");
+    assert.equal(signatureAuthorized(String(now - 10 * 60 * 1000), forged, now), false, "stale");
+    assert.equal(signatureAuthorized(ts, "not base64 !!", now), false);
+  });
 });
 
 describe("VPS image loader", () => {
